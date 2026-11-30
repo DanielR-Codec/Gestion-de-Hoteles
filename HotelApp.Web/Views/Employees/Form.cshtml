@@ -1,0 +1,94 @@
+@model HotelApp.Web.Models.Employees.EmployeeFormViewModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Nuevo empleado" : "Editar empleado";
+    var action = Model.IsNew ? "Create" : "Edit";
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+<div class="card shadow-sm" style="max-width: 720px;">
+    <div class="card-body">
+        <form asp-action="@action" asp-route-id="@(Model.IsNew ? null : Model.EmployeeId)" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="FirstName" class="form-label"></label>
+                    <input asp-for="FirstName" class="form-control" maxlength="100" />
+                    <span asp-validation-for="FirstName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="LastName" class="form-label"></label>
+                    <input asp-for="LastName" class="form-control" maxlength="100" />
+                    <span asp-validation-for="LastName" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="IdentityDocument" class="form-label"></label>
+                    <input asp-for="IdentityDocument" class="form-control" maxlength="30" placeholder="000-0000000-0" />
+                    <span asp-validation-for="IdentityDocument" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Position" class="form-label"></label>
+                    <input asp-for="Position" class="form-control" maxlength="60" placeholder="Ej.: Recepcionista" />
+                    <span asp-validation-for="Position" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="HotelId" class="form-label"></label>
+                <select asp-for="HotelId" asp-items="Model.HotelOptions" class="form-select">
+                    <option value="0">— Seleccione —</option>
+                </select>
+                <span asp-validation-for="HotelId" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Phone" class="form-label"></label>
+                    <input asp-for="Phone" class="form-control" maxlength="20" />
+                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="HireDate" class="form-label"></label>
+                    <input asp-for="HireDate" class="form-control" type="date" />
+                    <span asp-validation-for="HireDate" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" maxlength="150" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="UserId" class="form-label"></label>
+                <select asp-for="UserId" asp-items="Model.UserOptions" class="form-select">
+                    <option value="">Sin usuario</option>
+                </select>
+                <div class="form-text">Solo si el empleado inicia sesión en el sistema.</div>
+                <span asp-validation-for="UserId" class="text-danger small"></span>
+            </div>
+
+            @if (!Model.IsNew)
+            {
+                <div class="form-check mb-3">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label"></label>
+                </div>
+            }
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

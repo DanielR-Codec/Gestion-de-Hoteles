@@ -21,6 +21,7 @@ namespace HotelApp.DAL
             services.AddScoped<IReservationDetailRepository, ReservationDetailRepository>();
             services.AddScoped<IRoomTypeRepository, RoomTypeRepository>();
             services.AddScoped<IReservationAuditRepository, ReservationAuditRepository>();
+            services.AddScoped<IEmployeeRepository, EmployeeRepository>();
 
             return services;
         }

@@ -13,14 +13,16 @@ namespace HotelApp.Web.Controllers
         private readonly IFloorService _floors;
         private readonly IRoomService _rooms;
         private readonly IRoomTypeService _roomTypes;
+        private readonly IEmployeeService _employees;
 
-        public HomeController(IHotelService hotels, IBlockService blocks, IFloorService floors, IRoomService rooms, IRoomTypeService roomTypes)
+        public HomeController(IHotelService hotels, IBlockService blocks, IFloorService floors, IRoomService rooms, IRoomTypeService roomTypes, IEmployeeService employees)
         {
             _hotels = hotels;
             _blocks = blocks;
             _floors = floors;
             _rooms = rooms;
             _roomTypes = roomTypes;
+            _employees = employees;
         }
 
         /// <summary>Dashboard with the modules and how many active records each one has.</summary>
@@ -32,7 +34,8 @@ namespace HotelApp.Web.Controllers
                 Blocks = (await _blocks.GetAllAsync()).Count(),
                 Floors = (await _floors.GetAllAsync()).Count(),
                 Rooms = (await _rooms.GetAllAsync()).Count(),
-                RoomTypes = (await _roomTypes.GetAllAsync()).Count()
+                RoomTypes = (await _roomTypes.GetAllAsync()).Count(),
+                Employees = (await _employees.GetAllAsync()).Count()
             }, new DashboardViewModel());
 
             return View(model);

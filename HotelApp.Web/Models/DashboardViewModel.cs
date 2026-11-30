@@ -7,5 +7,6 @@ namespace HotelApp.Web.Models
         public int Floors { get; set; }
         public int Rooms { get; set; }
         public int RoomTypes { get; set; }
+        public int Employees { get; set; }
     }
 }

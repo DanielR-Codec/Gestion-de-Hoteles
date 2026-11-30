@@ -64,6 +64,7 @@ namespace HotelApp.DAL.Context
         public DbSet<Reservation> Reservations { get; set; }
         public DbSet<ReservationDetail> ReservationDetails { get; set; }
         public DbSet<ReservationAudit> ReservationAudits { get; set; }
+        public DbSet<Employee> Employees { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -105,6 +106,22 @@ namespace HotelApp.DAL.Context
                 e.Property(h => h.Email).HasMaxLength(150);
                 e.HasIndex(h => h.Name).IsUnique();
                 e.Property(h => h.IsActive).HasDefaultValue(true);
+            });
+
+            modelBuilder.Entity<Employee>(e =>
+            {
+                e.Property(x => x.IdentityDocument).IsRequired().HasMaxLength(30);
+                e.Property(x => x.FirstName).IsRequired().HasMaxLength(100);
+                e.Property(x => x.LastName).IsRequired().HasMaxLength(100);
+                e.Property(x => x.Position).IsRequired().HasMaxLength(60);
+                e.Property(x => x.Phone).IsRequired().HasMaxLength(30);
+                e.Property(x => x.Email).HasMaxLength(150);
+                e.Property(x => x.HireDate).HasColumnType("date");
+                e.Property(x => x.IsActive).HasDefaultValue(true);
+                e.HasIndex(x => x.IdentityDocument).IsUnique();
+                e.HasIndex(x => x.UserId).IsUnique().HasFilter("[UserId] IS NOT NULL");
+                e.HasOne<Hotel>().WithMany().HasForeignKey(x => x.HotelId).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
             });
 
             modelBuilder.Entity<Block>(e =>

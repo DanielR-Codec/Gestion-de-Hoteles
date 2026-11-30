@@ -20,6 +20,7 @@ namespace HotelApp.BL
             services.AddScoped<IRoomTypeService, RoomTypeService>();
             services.AddScoped<IReportService, ReportService>();
             services.AddScoped<IReservationAuditService, ReservationAuditService>();
+            services.AddScoped<IEmployeeService, EmployeeService>();
             services.AddScoped<IEmailService, EmailService>();
             services.TryAddSingleton(TimeProvider.System);
 

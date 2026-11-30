@@ -1,0 +1,82 @@
+@model HotelApp.Web.Models.Employees.EmployeeIndexViewModel
+@{
+    ViewData["Title"] = "Empleados";
+    var isAdmin = User.IsAdministrator();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Gestión de empleados</h1>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" asp-route-hotelId="@Model.HotelId" class="btn btn-primary">+ Nuevo empleado</a>
+    }
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-6 col-lg-4">
+        <label for="hotelId" class="form-label small mb-1">Hotel</label>
+        <select id="hotelId" name="hotelId" asp-items="Model.HotelOptions" class="form-select" onchange="this.form.submit()">
+            <option value="">Todos los hoteles</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="includeInactive" name="includeInactive" value="true"
+                   @(Model.IncludeInactive ? "checked" : "") onchange="this.form.submit()" />
+            <label class="form-check-label" for="includeInactive">Mostrar inactivos</label>
+        </div>
+    </div>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-info">No hay empleados registrados.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Nombre</th>
+                    <th>Cédula</th>
+                    <th>Cargo</th>
+                    <th>Hotel</th>
+                    <th>Teléfono</th>
+                    <th>Ingreso</th>
+                    <th>Usuario</th>
+                    <th>Estado</th>
+                    @if (isAdmin)
+                    {
+                        <th class="text-end">Acciones</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var employee in Model.Items)
+                {
+                    <tr class="@(employee.IsActive ? "" : "text-muted")">
+                        <td class="fw-semibold text-nowrap">@employee.FirstName @employee.LastName</td>
+                        <td class="text-nowrap">@employee.IdentityDocument</td>
+                        <td>@employee.Position</td>
+                        <td>@(Model.HotelNames.TryGetValue(employee.HotelId, out var hotel) ? hotel : "—")</td>
+                        <td class="text-nowrap">@employee.Phone</td>
+                        <td>@employee.HireDate.ToString("dd/MM/yyyy")</td>
+                        <td class="small">@(employee.UserId is int userId && Model.UserEmails.TryGetValue(userId, out var email) ? email : "—")</td>
+                        <td>@await Html.PartialAsync("_StatusBadge", (employee.IsActive, "Activo", "Inactivo"))</td>
+                        @if (isAdmin)
+                        {
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@employee.EmployeeId" class="btn btn-sm btn-outline-primary">Editar</a>
+                                @if (employee.IsActive)
+                                {
+                                    <a asp-action="Delete" asp-route-id="@employee.EmployeeId" class="btn btn-sm btn-outline-danger">Desactivar</a>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
