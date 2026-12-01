@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using HotelApp.DAL.Constants;
+using HotelApp.Domain.Constants;
 
 namespace HotelApp.Web.Extensions
 {

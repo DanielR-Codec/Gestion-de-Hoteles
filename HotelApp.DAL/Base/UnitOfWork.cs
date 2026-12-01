@@ -3,7 +3,8 @@ using System.Data;
 using System.Threading.Tasks;
 using HotelApp.DAL.Context;
 using HotelApp.DAL.Exceptions;
-using HotelApp.DAL.Interfaces;
+using HotelApp.Domain.Exceptions;
+using HotelApp.BL.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
@@ -35,7 +36,7 @@ namespace HotelApp.DAL.Base
             }
         }
 
-        public Task ExecuteInTransactionAsync(Func<Task> operation, IsolationLevel isolationLevel = IsolationLevel.ReadCommitted)
+        public Task ExecuteInTransactionAsync(Func<Task> operation, TransactionIsolation isolation = TransactionIsolation.ReadCommitted)
         {
             ArgumentNullException.ThrowIfNull(operation);
 
@@ -43,10 +44,10 @@ namespace HotelApp.DAL.Base
             {
                 await operation();
                 return true;
-            }, isolationLevel);
+            }, isolation);
         }
 
-        public async Task<T> ExecuteInTransactionAsync<T>(Func<Task<T>> operation, IsolationLevel isolationLevel = IsolationLevel.ReadCommitted)
+        public async Task<T> ExecuteInTransactionAsync<T>(Func<Task<T>> operation, TransactionIsolation isolation = TransactionIsolation.ReadCommitted)
         {
             ArgumentNullException.ThrowIfNull(operation);
 
@@ -57,7 +58,7 @@ namespace HotelApp.DAL.Base
             IDbContextTransaction transaction;
             try
             {
-                transaction = await _context.Database.BeginTransactionAsync(isolationLevel);
+                transaction = await _context.Database.BeginTransactionAsync(isolation == TransactionIsolation.Serializable ? IsolationLevel.Serializable : IsolationLevel.ReadCommitted);
             }
             catch (Exception ex) when (DataErrorTranslator.IsDataException(ex))
             {

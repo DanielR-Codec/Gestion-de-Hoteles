@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using HotelApp.API.Dtos;
 using HotelApp.BL.Dtos;
 using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Constants;
+using HotelApp.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

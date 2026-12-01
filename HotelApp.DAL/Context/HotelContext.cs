@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using HotelApp.DAL.Base;
 using HotelApp.DAL.Exceptions;
-using HotelApp.DAL.Models.dbo;
+using HotelApp.Domain.Entities;
 
 namespace HotelApp.DAL.Context
 {

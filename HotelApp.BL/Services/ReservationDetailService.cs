@@ -1,6 +1,6 @@
 using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Interfaces;
-using HotelApp.DAL.Models.dbo;
+using HotelApp.BL.Abstractions;
+using HotelApp.Domain.Entities;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 

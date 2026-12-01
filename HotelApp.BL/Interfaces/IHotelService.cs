@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using HotelApp.DAL.Models.dbo;
+using HotelApp.Domain.Entities;
 
 namespace HotelApp.BL.Interfaces
 {

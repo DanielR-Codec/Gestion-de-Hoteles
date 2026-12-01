@@ -1,5 +1,5 @@
 using HotelApp.DAL.Base;
-using HotelApp.DAL.Interfaces;
+using HotelApp.BL.Abstractions;
 using HotelApp.DAL.Repositories.dbo;
 using Microsoft.Extensions.DependencyInjection;
 

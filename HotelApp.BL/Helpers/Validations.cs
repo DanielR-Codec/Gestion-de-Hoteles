@@ -1,7 +1,8 @@
 using System;
 using System.Net.Mail;
-using HotelApp.BL.Constants;
-using HotelApp.BL.Exceptions;
+using HotelApp.Domain.Constants;
+using HotelApp.Domain.Exceptions;
+using HotelApp.Domain.Rules;
 
 namespace HotelApp.BL.Helpers
 {
@@ -51,24 +52,8 @@ namespace HotelApp.BL.Helpers
             return clean;
         }
 
-        /// <summary>RN-002: is the person at least the minimum age on the given date?</summary>
-        public static bool IsAdult(DateTime birthDate, DateTime today)
-        {
-            var age = today.Year - birthDate.Year;
-            if (birthDate.Date > today.Date.AddYears(-age))
-                age--;
+        public static bool IsAdult(DateTime birthDate, DateTime today) => ReservationRules.IsAdult(birthDate, today);
 
-            return age >= HotelRules.MinPrimaryGuestAge;
-        }
-
-        /// <summary>RN-003 and consistent dates: check-out is at least one day after check-in and check-in is not in the past.</summary>
-        public static void ValidateStayDates(DateTime checkIn, DateTime checkOut, DateTime now)
-        {
-            if (checkIn.Date < now.Date)
-                throw new BusinessRuleException(ErrorCodes.Validation, "La fecha de llegada no puede estar en el pasado.");
-
-            if (checkOut.Date < checkIn.Date.AddDays(1))
-                throw new BusinessRuleException("RN-003", "La fecha de salida debe ser al menos un día después de la llegada (no existen reservas de 0 noches).");
-        }
+        public static void ValidateStayDates(DateTime checkIn, DateTime checkOut, DateTime now) => ReservationRules.ValidateStayDates(checkIn, checkOut, now);
     }
 }

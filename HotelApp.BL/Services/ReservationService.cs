@@ -1,17 +1,16 @@
 using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Interfaces;
-using HotelApp.DAL.Models.dbo;
+using HotelApp.BL.Abstractions;
+using HotelApp.Domain.Entities;
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
-using HotelApp.BL.Constants;
+using HotelApp.Domain.Constants;
 using HotelApp.BL.Dtos;
-using HotelApp.BL.Exceptions;
+using HotelApp.Domain.Exceptions;
+using HotelApp.Domain.Rules;
 using HotelApp.BL.Helpers;
-using HotelApp.DAL.Constants;
 using Microsoft.Extensions.Logging;
 
 namespace HotelApp.BL.Services
@@ -93,30 +92,18 @@ namespace HotelApp.BL.Services
             var checkOut = request.CheckOutDate.Date;
 
             // ---- Validations that do not need the database
-            Validations.ValidateStayDates(checkIn, checkOut, now);                          // RN-003
-
-            if (request.GuestCount < 1)
-                throw new BusinessRuleException(ErrorCodes.Validation, "La cantidad de personas debe ser al menos 1.");
+            ReservationRules.ValidateStayDates(checkIn, checkOut, now);
 
             var roomIds = (request.RoomIds ?? new List<int>()).Distinct().ToList();
-            if (roomIds.Count == 0)
-                throw new BusinessRuleException(ErrorCodes.Validation, "Debe seleccionar al menos una habitación.");
-
-            if (request.DiscountPercentage < 0 || request.DiscountPercentage > 100)
-                throw new BusinessRuleException(ErrorCodes.Validation, "El descuento debe estar entre 0 y 100%.");
+            ReservationRules.ValidateRequest(request.GuestCount, roomIds.Count, request.DiscountPercentage);
 
             var user = await Permissions.GetActiveUserAsync(_users, request.UserId);
-
-            // RN-012: reception cannot give more than half off
-            if (request.DiscountPercentage > HotelRules.MaxReceptionistDiscount && user.Role != UserRole.Administrator)
-                throw new BusinessRuleException("RN-012", $"Un recepcionista no puede aplicar un descuento mayor al {HotelRules.MaxReceptionistDiscount:0}% de la tarifa.");
+            ReservationRules.EnsureDiscountAllowed(request.DiscountPercentage, user.Role);
 
             var guest = await _guests.GetByIdAsync(request.GuestId)
                 ?? throw new BusinessRuleException(ErrorCodes.Validation, "El huésped titular no existe. Regístrelo primero (CU-002).");
 
-            // RN-002
-            if (!Validations.IsAdult(guest.BirthDate, now))
-                throw new BusinessRuleException("RN-002", "El huésped titular debe ser mayor de edad.");
+            ReservationRules.EnsurePrimaryGuestIsAdult(guest.BirthDate, now);
 
             // ---- Everything else in a SERIALIZABLE transaction (RNF-006 and the analysis conclusion):
             // if two receptionists book the same room at the same time, SQL Server does not let
@@ -125,13 +112,7 @@ namespace HotelApp.BL.Services
             {
                 var rooms = (await _rooms.GetByIdsAsync(roomIds)).ToList();
 
-                if (rooms.Count != roomIds.Count || rooms.Any(r => !r.IsActive))
-                    throw new BusinessRuleException(ErrorCodes.Validation, "Alguna de las habitaciones seleccionadas no existe o está dada de baja.");
-
-                // RN-011
-                var underMaintenance = rooms.FirstOrDefault(r => r.CurrentStatus == RoomStatus.Maintenance);
-                if (underMaintenance is not null)
-                    throw new BusinessRuleException("RN-011", $"La habitación {underMaintenance.Number} está en Mantenimiento y no se puede reservar.");
+                ReservationRules.EnsureRoomsCanBeBooked(rooms, roomIds.Count);
 
                 // RN-013
                 var duplicate = await _repository.GetDuplicateReservationAsync(request.GuestId, checkIn, checkOut, roomIds);
@@ -145,11 +126,8 @@ namespace HotelApp.BL.Services
                         throw new BusinessRuleException("RN-001", $"La habitación {room.Number} ya no está disponible para esas fechas.");
                 }
 
-                // RN-005: the sum of capacities must fit every guest
                 var roomTypes = (await _roomTypes.GetAllAsync()).ToDictionary(t => t.RoomTypeId);
-                var totalCapacity = rooms.Sum(r => roomTypes[r.RoomTypeId].MaxCapacity);
-                if (request.GuestCount > totalCapacity)
-                    throw new BusinessRuleException("RN-005", $"Las habitaciones elegidas admiten {totalCapacity} persona(s) y se pidieron {request.GuestCount}.");
+                ReservationRules.EnsureCapacity(request.GuestCount, rooms.Sum(r => roomTypes[r.RoomTypeId].MaxCapacity));
 
                 // Reservation (saved first to get its ReservationId)
                 var newReservation = new Reservation
@@ -159,7 +137,7 @@ namespace HotelApp.BL.Services
                     UserId = request.UserId,
                     CheckInDate = checkIn,
                     CheckOutDate = checkOut,
-                    Status = request.GuaranteePaymentReceived ? ReservationStatus.Confirmed : ReservationStatus.Pending,   // RN-004
+                    Status = ReservationRules.InitialStatus(request.GuaranteePaymentReceived),
                     Total = 0,
                     CreatedAt = now
                 };
@@ -167,14 +145,10 @@ namespace HotelApp.BL.Services
                 await _repository.AddAsync(newReservation);
                 await _unitOfWork.SaveChangesAsync();
 
-                // ReservationDetail + RF-006: the total is computed from nights × rates, never by hand
-                var nights = (checkOut - checkIn).Days;
-                var factor = 1 - request.DiscountPercentage / 100m;
-                decimal total = 0;
-
+                var prices = new List<decimal>();
                 foreach (var room in rooms)
                 {
-                    var price = Math.Round(roomTypes[room.RoomTypeId].BaseRate * factor, 2);
+                    var price = ReservationRules.UnitPrice(roomTypes[room.RoomTypeId].BaseRate, request.DiscountPercentage);
 
                     await _details.AddAsync(new ReservationDetail
                     {
@@ -183,16 +157,16 @@ namespace HotelApp.BL.Services
                         UnitPrice = price
                     });
 
-                    total += price * nights;
+                    prices.Add(price);
                 }
 
-                newReservation.Total = total;
+                newReservation.Total = ReservationRules.Total(prices, ReservationRules.Nights(checkIn, checkOut));
 
                 await _audit.AddAsync(CreateAudit(newReservation.ReservationId, request.UserId, AuditAction.Created, now,
                     details: $"Estado inicial: {newReservation.Status}. Habitaciones: {string.Join(", ", rooms.Select(r => r.Number))}."));
 
                 return newReservation;
-            }, IsolationLevel.Serializable);
+            }, TransactionIsolation.Serializable);
 
             // RF-013 (CU-015): after the commit, so an email failure never affects the reservation
             await TryNotifyAsync(async () =>
@@ -215,8 +189,7 @@ namespace HotelApp.BL.Services
             {
                 var reservation = await GetReservationOrThrowAsync(reservationId);
 
-                if (reservation.Status != ReservationStatus.Pending)
-                    throw new BusinessRuleException(ErrorCodes.Validation, $"Solo se puede confirmar una reserva Pendiente (estado actual: {reservation.Status}).");
+                ReservationRules.EnsureCanConfirm(reservation.Status);
 
                 reservation.Status = ReservationStatus.Confirmed;
                 await _audit.AddAsync(CreateAudit(reservation.ReservationId, userId, AuditAction.Confirmed, now, details: "Pago de garantía recibido."));
@@ -231,15 +204,14 @@ namespace HotelApp.BL.Services
             var checkIn = newCheckIn.Date;
             var checkOut = newCheckOut.Date;
 
-            Validations.ValidateStayDates(checkIn, checkOut, now);                          // RN-003
+            ReservationRules.ValidateStayDates(checkIn, checkOut, now);
             await Permissions.GetActiveUserAsync(_users, userId);
 
             await _unitOfWork.ExecuteInTransactionAsync(async () =>
             {
                 var reservation = await GetReservationOrThrowAsync(reservationId);
 
-                if (reservation.Status != ReservationStatus.Pending && reservation.Status != ReservationStatus.Confirmed)
-                    throw new BusinessRuleException(ErrorCodes.Validation, $"Solo se pueden mover las fechas de reservas Pendientes o Confirmadas (estado actual: {reservation.Status}).");
+                ReservationRules.EnsureDatesCanChange(reservation.Status);
 
                 var details = (await _details.GetByReservationAsync(reservationId)).ToList();
                 var rooms = (await _rooms.GetByIdsAsync(details.Select(d => d.RoomId))).ToList();
@@ -248,8 +220,7 @@ namespace HotelApp.BL.Services
                 // (ignoring this same reservation, which already holds the old dates)
                 foreach (var room in rooms)
                 {
-                    if (room.CurrentStatus == RoomStatus.Maintenance)
-                        throw new BusinessRuleException("RN-011", $"La habitación {room.Number} está en Mantenimiento.");
+                    ReservationRules.EnsureRoomNotUnderMaintenance(room);
 
                     if (!await _rooms.IsAvailableAsync(room.RoomId, checkIn, checkOut, reservationId))
                         throw new BusinessRuleException("RN-015", $"La habitación {room.Number} no está disponible en las nuevas fechas.");
@@ -260,11 +231,11 @@ namespace HotelApp.BL.Services
                 reservation.CheckInDate = checkIn;
                 reservation.CheckOutDate = checkOut;
                 // Prices agreed at booking time are kept; only the number of nights changes
-                reservation.Total = details.Sum(d => d.UnitPrice) * (checkOut - checkIn).Days;
+                reservation.Total = ReservationRules.Total(details.Select(d => d.UnitPrice), ReservationRules.Nights(checkIn, checkOut));
 
                 await _audit.AddAsync(CreateAudit(reservation.ReservationId, userId, AuditAction.Modified, now,
                     details: $"Fechas: {previous} → {checkIn:dd/MM/yyyy} - {checkOut:dd/MM/yyyy}."));
-            }, IsolationLevel.Serializable);
+            }, TransactionIsolation.Serializable);
         }
 
         // ------------------------------------------------------------------ CU-007 Cancel reservation
@@ -278,19 +249,11 @@ namespace HotelApp.BL.Services
             {
                 var reservation = await GetReservationOrThrowAsync(reservationId);
 
-                // Alternate flow 3a
-                if (reservation.Status == ReservationStatus.InProgress)
-                    throw new BusinessRuleException("CU-007", "El huésped ya hizo Check-in: no se puede cancelar, hay que hacerle el Check-out normal.");
-
-                if (reservation.Status != ReservationStatus.Pending && reservation.Status != ReservationStatus.Confirmed)
-                    throw new BusinessRuleException(ErrorCodes.Validation, $"La reserva está '{reservation.Status}' y no se puede cancelar.");
+                ReservationRules.EnsureCanCancel(reservation.Status);
 
                 var details = (await _details.GetByReservationAsync(reservationId)).ToList();
 
-                // RN-008: cancelling on the arrival day (or later) charges 100% of the first night
-                decimal penalty = 0;
-                if (now.Date >= reservation.CheckInDate.Date)
-                    penalty = details.Sum(d => d.UnitPrice);
+                var penalty = ReservationRules.CancellationPenalty(reservation.CheckInDate, now, details.Select(d => d.UnitPrice));
 
                 // RF-007: once Cancelled the reservation no longer blocks the rooms (availability only looks at active reservations)
                 reservation.Status = ReservationStatus.Cancelled;
@@ -332,30 +295,14 @@ namespace HotelApp.BL.Services
             {
                 var reservation = await GetReservationOrThrowAsync(reservationId);
 
-                if (reservation.Status == ReservationStatus.Pending)
-                    throw new BusinessRuleException("RN-004", "La reserva está Pendiente: falta confirmar el pago de garantía antes del Check-in.");
-
-                if (reservation.Status != ReservationStatus.Confirmed)
-                    throw new BusinessRuleException(ErrorCodes.Validation, $"Solo se puede hacer Check-in a reservas Confirmadas (estado actual: {reservation.Status}).");
-
-                // Precondition: today is the arrival date
-                if (reservation.CheckInDate.Date != now.Date)
-                    throw new BusinessRuleException(ErrorCodes.Validation, $"Hoy no es la fecha de llegada de esta reserva (llegada: {reservation.CheckInDate:dd/MM/yyyy}).");
-
-                // RN-006
-                if (now.TimeOfDay < HotelRules.CheckInTime)
-                    throw new BusinessRuleException("RN-006", $"El Check-in oficial es a partir de las {HotelRules.CheckInTime:hh\\:mm}.");
+                ReservationRules.EnsureCanCheckIn(reservation.Status, reservation.CheckInDate, now);
 
                 var details = (await _details.GetByReservationAsync(reservationId)).ToList();
                 var rooms = (await _rooms.GetByIdsAsync(details.Select(d => d.RoomId))).ToList();
 
                 // Alternate flow 3a: if the room is not ready yet, ask the guest to wait
                 foreach (var room in rooms)
-                {
-                    if (room.CurrentStatus != RoomStatus.Available)
-                        throw new BusinessRuleException("CU-008",
-                            $"La habitación {room.Number} todavía está '{room.CurrentStatus}'. Pídale al huésped que espere.");
-                }
+                    ReservationRules.EnsureRoomReadyForCheckIn(room);
 
                 foreach (var room in rooms)
                     room.CurrentStatus = RoomStatus.Occupied;
@@ -377,8 +324,7 @@ namespace HotelApp.BL.Services
             {
                 var reservation = await GetReservationOrThrowAsync(reservationId);
 
-                if (reservation.Status != ReservationStatus.InProgress)
-                    throw new BusinessRuleException(ErrorCodes.Validation, $"Solo se puede hacer Check-out a reservas En Curso (estado actual: {reservation.Status}).");
+                ReservationRules.EnsureCanCheckOut(reservation.Status);
 
                 var details = (await _details.GetByReservationAsync(reservationId)).ToList();
                 var rooms = (await _rooms.GetByIdsAsync(details.Select(d => d.RoomId))).ToList();
@@ -391,9 +337,7 @@ namespace HotelApp.BL.Services
 
                 await _audit.AddAsync(CreateAudit(reservation.ReservationId, userId, AuditAction.CheckOut, now));
 
-                // RN-007: the room must be handed back by 12:00 on the check-out day
-                var limit = reservation.CheckOutDate.Date + HotelRules.CheckOutTime;
-                var isLate = now > limit;
+                var isLate = ReservationRules.IsLateCheckOut(reservation.CheckOutDate, now);
 
                 return new CheckOutResult
                 {
@@ -418,7 +362,7 @@ namespace HotelApp.BL.Services
 
                 // Arrivals from previous days, or from today once 11:59 PM has passed
                 var expired = candidates
-                    .Where(r => r.CheckInDate.Date < now.Date || now.TimeOfDay >= HotelRules.NoShowCutoffTime)
+                    .Where(r => ReservationRules.IsNoShow(r.CheckInDate, now))
                     .ToList();
 
                 foreach (var reservation in expired)
@@ -481,7 +425,7 @@ namespace HotelApp.BL.Services
                 .ToDictionary(r => r.RoomId);
             var roomTypes = (await _roomTypes.GetAllAsync()).ToDictionary(t => t.RoomTypeId);
 
-            var nights = (reservation.CheckOutDate.Date - reservation.CheckInDate.Date).Days;
+            var nights = ReservationRules.Nights(reservation.CheckInDate, reservation.CheckOutDate);
 
             return new FullReservationDto
             {

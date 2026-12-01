@@ -1,14 +1,13 @@
 using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Interfaces;
-using HotelApp.DAL.Models.dbo;
+using HotelApp.BL.Abstractions;
+using HotelApp.Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using HotelApp.BL.Constants;
-using HotelApp.BL.Exceptions;
+using HotelApp.Domain.Constants;
+using HotelApp.Domain.Exceptions;
 using HotelApp.BL.Helpers;
-using HotelApp.DAL.Constants;
 
 namespace HotelApp.BL.Services
 {

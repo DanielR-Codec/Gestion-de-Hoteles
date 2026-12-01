@@ -25,7 +25,7 @@ namespace HotelApp.DAL.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.Block", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.Block", b =>
                 {
                     b.Property<int>("BlockId")
                         .ValueGeneratedOnAdd()
@@ -58,7 +58,7 @@ namespace HotelApp.DAL.Migrations
                     b.ToTable("Blocks");
                 });
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.Floor", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.Floor", b =>
                 {
                     b.Property<int>("FloorId")
                         .ValueGeneratedOnAdd()
@@ -89,7 +89,7 @@ namespace HotelApp.DAL.Migrations
                     b.ToTable("Floors");
                 });
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.Guest", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.Guest", b =>
                 {
                     b.Property<int>("GuestId")
                         .ValueGeneratedOnAdd()
@@ -133,7 +133,7 @@ namespace HotelApp.DAL.Migrations
                     b.ToTable("Guests");
                 });
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.Hotel", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.Hotel", b =>
                 {
                     b.Property<int>("HotelId")
                         .ValueGeneratedOnAdd()
@@ -178,7 +178,7 @@ namespace HotelApp.DAL.Migrations
                     b.ToTable("Hotels");
                 });
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.Reservation", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.Reservation", b =>
                 {
                     b.Property<int>("ReservationId")
                         .ValueGeneratedOnAdd()
@@ -228,7 +228,7 @@ namespace HotelApp.DAL.Migrations
                     b.ToTable("Reservations");
                 });
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.ReservationAudit", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.ReservationAudit", b =>
                 {
                     b.Property<int>("ReservationAuditId")
                         .ValueGeneratedOnAdd()
@@ -266,7 +266,7 @@ namespace HotelApp.DAL.Migrations
                     b.ToTable("ReservationAudits");
                 });
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.ReservationDetail", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.ReservationDetail", b =>
                 {
                     b.Property<int>("ReservationDetailId")
                         .ValueGeneratedOnAdd()
@@ -292,7 +292,7 @@ namespace HotelApp.DAL.Migrations
                     b.ToTable("ReservationDetails");
                 });
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.Room", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.Room", b =>
                 {
                     b.Property<int>("RoomId")
                         .ValueGeneratedOnAdd()
@@ -331,7 +331,7 @@ namespace HotelApp.DAL.Migrations
                     b.ToTable("Rooms");
                 });
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.RoomType", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.RoomType", b =>
                 {
                     b.Property<int>("RoomTypeId")
                         .ValueGeneratedOnAdd()
@@ -355,7 +355,7 @@ namespace HotelApp.DAL.Migrations
                     b.ToTable("RoomTypes");
                 });
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.User", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.User", b =>
                 {
                     b.Property<int>("UserId")
                         .ValueGeneratedOnAdd()
@@ -394,77 +394,77 @@ namespace HotelApp.DAL.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.Block", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.Block", b =>
                 {
-                    b.HasOne("HotelApp.DAL.Models.dbo.Hotel", null)
+                    b.HasOne("HotelApp.Domain.Entities.Hotel", null)
                         .WithMany()
                         .HasForeignKey("HotelId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.Floor", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.Floor", b =>
                 {
-                    b.HasOne("HotelApp.DAL.Models.dbo.Block", null)
+                    b.HasOne("HotelApp.Domain.Entities.Block", null)
                         .WithMany()
                         .HasForeignKey("BlockId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.Reservation", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.Reservation", b =>
                 {
-                    b.HasOne("HotelApp.DAL.Models.dbo.Guest", null)
+                    b.HasOne("HotelApp.Domain.Entities.Guest", null)
                         .WithMany()
                         .HasForeignKey("GuestId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("HotelApp.DAL.Models.dbo.User", null)
+                    b.HasOne("HotelApp.Domain.Entities.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.ReservationAudit", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.ReservationAudit", b =>
                 {
-                    b.HasOne("HotelApp.DAL.Models.dbo.Reservation", null)
+                    b.HasOne("HotelApp.Domain.Entities.Reservation", null)
                         .WithMany()
                         .HasForeignKey("ReservationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("HotelApp.DAL.Models.dbo.User", null)
+                    b.HasOne("HotelApp.Domain.Entities.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.ReservationDetail", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.ReservationDetail", b =>
                 {
-                    b.HasOne("HotelApp.DAL.Models.dbo.Reservation", null)
+                    b.HasOne("HotelApp.Domain.Entities.Reservation", null)
                         .WithMany()
                         .HasForeignKey("ReservationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("HotelApp.DAL.Models.dbo.Room", null)
+                    b.HasOne("HotelApp.Domain.Entities.Room", null)
                         .WithMany()
                         .HasForeignKey("RoomId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("HotelApp.DAL.Models.dbo.Room", b =>
+            modelBuilder.Entity("HotelApp.Domain.Entities.Room", b =>
                 {
-                    b.HasOne("HotelApp.DAL.Models.dbo.Floor", null)
+                    b.HasOne("HotelApp.Domain.Entities.Floor", null)
                         .WithMany()
                         .HasForeignKey("FloorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("HotelApp.DAL.Models.dbo.RoomType", null)
+                    b.HasOne("HotelApp.Domain.Entities.RoomType", null)
                         .WithMany()
                         .HasForeignKey("RoomTypeId")
                         .OnDelete(DeleteBehavior.Restrict)

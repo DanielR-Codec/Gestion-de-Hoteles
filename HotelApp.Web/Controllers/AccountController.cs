@@ -1,8 +1,9 @@
 using System.Security.Claims;
 using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Constants;
+using HotelApp.Domain.Constants;
 using HotelApp.DAL.Exceptions;
-using HotelApp.DAL.Models.dbo;
+using HotelApp.Domain.Exceptions;
+using HotelApp.Domain.Entities;
 using HotelApp.Web.Models.Account;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;

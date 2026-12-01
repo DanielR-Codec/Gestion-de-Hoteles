@@ -1,4 +1,4 @@
-using HotelApp.DAL.Models.dbo;
+using HotelApp.Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;

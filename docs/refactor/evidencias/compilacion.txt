@@ -1,0 +1,11 @@
+$ dotnet build HotelApp.Web.slnx --no-incremental
+  HotelApp.Domain -> E:\HotelApp\HotelApp.Web\HotelApp.Domain\bin\Debug\net10.0\HotelApp.Domain.dll
+  HotelApp.BL -> E:\HotelApp\HotelApp.Web\HotelApp.BL\bin\Debug\net10.0\HotelApp.BL.dll
+  HotelApp.DAL -> E:\HotelApp\HotelApp.Web\HotelApp.DAL\bin\Debug\net10.0\HotelApp.DAL.dll
+  HotelApp.Tests -> E:\HotelApp\HotelApp.Web\HotelApp.Tests\bin\Debug\net10.0\HotelApp.Tests.dll
+  HotelApp.IntegrationTests -> E:\HotelApp\HotelApp.Web\HotelApp.IntegrationTests\bin\Debug\net10.0\HotelApp.IntegrationTests.dll
+  HotelApp.API -> E:\HotelApp\HotelApp.Web\HotelApp.API\bin\Debug\net10.0\HotelApp.API.dll
+  HotelApp.Web -> E:\HotelApp\HotelApp.Web\HotelApp.Web\bin\Debug\net10.0\HotelApp.Web.dll
+    0 Advertencia(s)
+    0 Errores
+Tiempo transcurrido 00:00:06.26

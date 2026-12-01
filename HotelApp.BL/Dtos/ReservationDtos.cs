@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using HotelApp.DAL.Models.dbo;
+using HotelApp.Domain.Entities;
 
 namespace HotelApp.BL.Dtos
 {

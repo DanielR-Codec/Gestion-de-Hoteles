@@ -1,0 +1,6 @@
+$ dotnet ef migrations add VerifySchema --project HotelApp.DAL --startup-project HotelApp.Web
+
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+
+        }

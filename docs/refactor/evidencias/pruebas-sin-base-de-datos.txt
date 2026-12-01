@@ -1,0 +1,14 @@
+$ ls HotelApp.Tests/bin/Debug/net10.0 | grep -iE "entityframework|sqlclient|HotelApp"
+HotelApp.BL.dll
+HotelApp.Domain.dll
+HotelApp.Tests.dll
+
+$ dotnet list HotelApp.Tests reference
+..\HotelApp.BL\HotelApp.BL.csproj
+..\HotelApp.Domain\HotelApp.Domain.csproj
+
+$ dotnet list HotelApp.BL reference
+..\HotelApp.Domain\HotelApp.Domain.csproj
+
+$ dotnet list HotelApp.Domain reference
+No hay ninguna referencia Proyecto a proyecto en el proyecto HotelApp.Domain.

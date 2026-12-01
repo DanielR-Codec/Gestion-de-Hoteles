@@ -1,5 +1,5 @@
 using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Models.dbo;
+using HotelApp.Domain.Entities;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace HotelApp.Web.Services

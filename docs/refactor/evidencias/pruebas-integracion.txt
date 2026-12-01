@@ -1,0 +1,8 @@
+$ dotnet test HotelApp.IntegrationTests
+  Correctas HotelApp.IntegrationTests.ReservationFlowTests.Reservation_flow_works_against_sql_server_with_the_current_schema [2 s]
+ Migraciones aplicadas: 20261117182142_InitialCreate, 20261130234052_AddEmployees
+ Reserva exitosa: RES-20261130-KRVXH · estado Confirmada · total RD$ 7,600.00
+ Leída de SQL Server: RES-20261130-KRVXH, 1 detalle(s), 1 auditoría(s)
+ Reserva rechazada: RN-001 · La habitación 101 ya no está disponible para esas fechas.
+Pruebas totales: 1
+     Correcto: 1

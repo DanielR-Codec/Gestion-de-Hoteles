@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using HotelApp.BL.Constants;
-using HotelApp.BL.Exceptions;
+using HotelApp.Domain.Constants;
+using HotelApp.Domain.Exceptions;
 using HotelApp.BL.Helpers;
 using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Interfaces;
-using HotelApp.DAL.Models.dbo;
+using HotelApp.BL.Abstractions;
+using HotelApp.Domain.Entities;
 
 namespace HotelApp.BL.Services
 {

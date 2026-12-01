@@ -1,8 +1,8 @@
 using System.Threading.Tasks;
 using HotelApp.DAL.Base;
 using HotelApp.DAL.Context;
-using HotelApp.DAL.Interfaces;
-using HotelApp.DAL.Models.dbo;
+using HotelApp.BL.Abstractions;
+using HotelApp.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 

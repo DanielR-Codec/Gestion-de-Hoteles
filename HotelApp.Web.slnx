@@ -2,5 +2,8 @@
   <Project Path="HotelApp.API/HotelApp.API.csproj" />
   <Project Path="HotelApp.BL/HotelApp.BL.csproj" />
   <Project Path="HotelApp.DAL/HotelApp.DAL.csproj" />
+  <Project Path="HotelApp.Domain/HotelApp.Domain.csproj" />
+  <Project Path="HotelApp.IntegrationTests/HotelApp.IntegrationTests.csproj" />
+  <Project Path="HotelApp.Tests/HotelApp.Tests.csproj" />
   <Project Path="HotelApp.Web/HotelApp.Web.csproj" />
 </Solution>

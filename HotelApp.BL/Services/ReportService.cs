@@ -1,13 +1,12 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using HotelApp.BL.Constants;
+using HotelApp.Domain.Constants;
 using HotelApp.BL.Dtos;
-using HotelApp.BL.Exceptions;
+using HotelApp.Domain.Exceptions;
 using HotelApp.BL.Helpers;
 using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Constants;
-using HotelApp.DAL.Interfaces;
+using HotelApp.BL.Abstractions;
 
 namespace HotelApp.BL.Services
 {

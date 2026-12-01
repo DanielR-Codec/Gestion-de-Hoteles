@@ -1,7 +1,8 @@
 using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Constants;
+using HotelApp.Domain.Constants;
 using HotelApp.DAL.Exceptions;
-using HotelApp.DAL.Models.dbo;
+using HotelApp.Domain.Exceptions;
+using HotelApp.Domain.Entities;
 using HotelApp.Web.Models.Floors;
 using HotelApp.Web.Models.Shared;
 using HotelApp.Web.Services;

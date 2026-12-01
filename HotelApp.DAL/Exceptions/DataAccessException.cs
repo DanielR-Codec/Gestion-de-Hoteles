@@ -1,4 +1,5 @@
 using System;
+using HotelApp.Domain.Exceptions;
 
 namespace HotelApp.DAL.Exceptions
 {

@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using HotelApp.DAL.Models.dbo;
+using HotelApp.Domain.Entities;
 
 namespace HotelApp.Web.Models.Hotels
 {

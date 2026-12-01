@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using HotelApp.Domain.Exceptions;
 
 namespace HotelApp.DAL.Exceptions
 {
