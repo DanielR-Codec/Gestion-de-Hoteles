@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using HotelApp.BL.Interfaces;
 using HotelApp.Domain.Constants;
-using HotelApp.DAL.Exceptions;
 using HotelApp.Domain.Exceptions;
 using HotelApp.Domain.Entities;
 using HotelApp.Web.Models.Account;

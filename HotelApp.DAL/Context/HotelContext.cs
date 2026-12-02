@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using HotelApp.DAL.Base;
-using HotelApp.DAL.Exceptions;
+using HotelApp.Domain.Exceptions;
 using HotelApp.Domain.Entities;
 
 namespace HotelApp.DAL.Context
@@ -95,6 +95,7 @@ namespace HotelApp.DAL.Context
             modelBuilder.Entity<RoomType>(e =>
             {
                 e.Property(t => t.Name).IsRequired().HasMaxLength(60);
+                e.Property(t => t.BaseRate).HasColumnType("decimal(18,2)");
             });
 
             modelBuilder.Entity<Hotel>(e =>
@@ -157,12 +158,19 @@ namespace HotelApp.DAL.Context
                 e.HasIndex(r => r.ReservationCode).IsUnique();
                 // RNF-001: the availability search filters by dates
                 e.HasIndex(r => new { r.CheckInDate, r.CheckOutDate });
+                e.Property(r => r.Total).HasColumnType("decimal(18,2)");
             });
 
             modelBuilder.Entity<ReservationAudit>(e =>
             {
                 e.Property(a => a.Action).IsRequired().HasMaxLength(30);
                 e.Property(a => a.Details).HasMaxLength(500);
+                e.Property(a => a.Amount).HasColumnType("decimal(18,2)");
+            });
+
+            modelBuilder.Entity<ReservationDetail>(e =>
+            {
+                e.Property(d => d.UnitPrice).HasColumnType("decimal(18,2)");
             });
 
             // ---- Relationships (section 12 of the analysis and design document) ----

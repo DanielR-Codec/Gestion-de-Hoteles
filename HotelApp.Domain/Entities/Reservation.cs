@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using HotelApp.Domain.Constants;
 
@@ -9,7 +8,6 @@ namespace HotelApp.Domain.Entities
 {
     public class Reservation : IValidatableObject
     {
-        [Key]
         public int ReservationId { get; set; }
 
         [Required(AllowEmptyStrings = false, ErrorMessage = "El código de reserva es obligatorio.")]
@@ -29,7 +27,6 @@ namespace HotelApp.Domain.Entities
         [StringLength(30, ErrorMessage = "El estado de la reserva no puede pasar de {1} caracteres.")]
         public string Status { get; set; }
 
-        [Column(TypeName = "decimal(18,2)")]
         public decimal Total { get; set; }
 
         public DateTime CreatedAt { get; set; }

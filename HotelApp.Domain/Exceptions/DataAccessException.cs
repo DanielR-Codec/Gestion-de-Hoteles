@@ -1,7 +1,6 @@
 using System;
-using HotelApp.Domain.Exceptions;
 
-namespace HotelApp.DAL.Exceptions
+namespace HotelApp.Domain.Exceptions
 {
     public enum DataErrorType
     {

@@ -5,7 +5,6 @@ namespace HotelApp.Domain.Entities
     /// <summary>A building, tower or wing of a hotel (for example "Torre A"). It contains floors.</summary>
     public class Block
     {
-        [Key]
         public int BlockId { get; set; }
 
         [Range(1, int.MaxValue, ErrorMessage = "Debe indicar el hotel al que pertenece el bloque.")]

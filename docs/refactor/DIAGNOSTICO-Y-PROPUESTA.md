@@ -73,9 +73,9 @@ La flecha **BL → DAL desaparece**. Ahora es la DAL la que depende de los contr
 
 | Proyecto | Contenido | Depende de |
 |---|---|---|
-| `HotelApp.Domain` | `Entities/` (Hotel, Room, Reservation…), `Constants/` (estados, roles, `ErrorCodes`, `HotelRules`), `Exceptions/` (`HotelAppException`, `BusinessRuleException`) y `Rules/ReservationRules.cs` | Nada (solo .NET) |
+| `HotelApp.Domain` | `Entities/` (Hotel, Room, Reservation…), `Constants/` (estados, roles, `ErrorCodes`, `HotelRules`), `Exceptions/` (`HotelAppException`, `BusinessRuleException`, `EntityValidationException`, `DataAccessException`) y `Rules/ReservationRules.cs` | Nada (solo .NET) |
 | `HotelApp.BL` | Servicios y `Abstractions/` (interfaces de repositorio, `IUnitOfWork`, `TransactionIsolation`) | Domain |
-| `HotelApp.DAL` | `HotelContext`, repositorios EF, `UnitOfWork`, migraciones y excepciones de datos | BL (contratos), Domain, EF Core |
+| `HotelApp.DAL` | `HotelContext` (incluida toda la configuración de columnas), repositorios EF, `UnitOfWork` y migraciones | BL (contratos), Domain, EF Core |
 | `HotelApp.Web` / `HotelApp.API` | Presentación. Registran la DAL solo para la inyección de dependencias. | BL, DAL |
 | `HotelApp.Tests` | Pruebas unitarias con repositorios falsos en memoria | BL, Domain |
 | `HotelApp.IntegrationTests` | Flujo de reservas contra SQL Server real | BL, DAL, Domain |
@@ -88,7 +88,9 @@ La flecha **BL → DAL desaparece**. Ahora es la DAL la que depende de los contr
    - `UnitPrice`/`Total` (RF-006), `CancellationPenalty` (RN-008), `EnsureCanCheckIn` (RN-004/RN-006), `IsLateCheckOut` (RN-007), `IsNoShow` (RN-009)
 2. **`ReservationService` como orquestador.** Consulta los datos, delega las decisiones a `ReservationRules` y guarda. Los mensajes, los códigos de error y el orden de las validaciones se conservan, así que el comportamiento observable no cambia.
 3. **`IUnitOfWork` sin SQL.** Usa el enum `TransactionIsolation` del negocio. La traducción a `IsolationLevel.Serializable` ocurre dentro de `UnitOfWork` (DAL), así que la reserva sigue usando una transacción serializable contra la doble reserva.
-4. **El esquema no se tocó.** Las entidades conservan los mismos nombres de tablas, columnas, tipos y longitudes. Solo cambió el *namespace* de las clases.
+4. **Entidades sin detalles de base de datos.** Los atributos `[Key]` y `[Column(TypeName = "decimal(18,2)")]` salieron de las entidades. Las claves se resuelven por convención y los tipos decimales se configuran en `HotelContext`.
+5. **La presentación no conoce la persistencia.** `EntityValidationException` y `DataAccessException` pasaron a `HotelApp.Domain/Exceptions`. Los controladores de la Web y el manejador de errores de la API ya no usan nada de `HotelApp.DAL`; solo `Program.cs` la registra para la inyección de dependencias.
+6. **El esquema no se tocó.** Las tablas, columnas, tipos y longitudes son los mismos. Solo cambió dónde se declaran.
 
 ## 4. Verificación
 

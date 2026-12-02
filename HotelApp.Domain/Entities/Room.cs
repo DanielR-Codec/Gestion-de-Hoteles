@@ -7,7 +7,6 @@ namespace HotelApp.Domain.Entities
 {
     public class Room : IValidatableObject
     {
-        [Key]
         public int RoomId { get; set; }
 
         [Required(AllowEmptyStrings = false, ErrorMessage = "El número de la habitación es obligatorio.")]

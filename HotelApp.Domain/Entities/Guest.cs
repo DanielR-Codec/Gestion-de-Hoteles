@@ -6,7 +6,6 @@ namespace HotelApp.Domain.Entities
 {
     public class Guest : IValidatableObject
     {
-        [Key]
         public int GuestId { get; set; }
 
         [Required(AllowEmptyStrings = false, ErrorMessage = "El documento de identidad es obligatorio.")]

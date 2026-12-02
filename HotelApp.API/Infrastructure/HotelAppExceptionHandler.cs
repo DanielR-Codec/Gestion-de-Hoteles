@@ -1,6 +1,5 @@
 using HotelApp.Domain.Constants;
 using HotelApp.Domain.Exceptions;
-using HotelApp.DAL.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 

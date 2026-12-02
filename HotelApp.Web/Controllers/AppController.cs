@@ -1,4 +1,3 @@
-using HotelApp.DAL.Exceptions;
 using HotelApp.Domain.Exceptions;
 using HotelApp.Web.Extensions;
 using Microsoft.AspNetCore.Mvc;

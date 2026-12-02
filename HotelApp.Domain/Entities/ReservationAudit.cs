@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace HotelApp.Domain.Entities
 {
@@ -11,7 +10,6 @@ namespace HotelApp.Domain.Entities
     /// </summary>
     public class ReservationAudit : IValidatableObject
     {
-        [Key]
         public int ReservationAuditId { get; set; }
 
         [Range(1, int.MaxValue, ErrorMessage = "El registro de auditoría debe pertenecer a una reserva.")]
@@ -26,7 +24,6 @@ namespace HotelApp.Domain.Entities
         public DateTime Timestamp { get; set; }
 
         /// <summary>Amount tied to the action (for example, the penalty for a late cancellation, RN-008).</summary>
-        [Column(TypeName = "decimal(18,2)")]
         public decimal? Amount { get; set; }
 
         [StringLength(500, ErrorMessage = "El detalle de la auditoría no puede pasar de {1} caracteres.")]

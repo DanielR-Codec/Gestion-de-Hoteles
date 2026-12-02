@@ -2,7 +2,6 @@ using System;
 using System.Data;
 using System.Threading.Tasks;
 using HotelApp.DAL.Context;
-using HotelApp.DAL.Exceptions;
 using HotelApp.Domain.Exceptions;
 using HotelApp.BL.Abstractions;
 using Microsoft.EntityFrameworkCore;

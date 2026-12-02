@@ -5,7 +5,6 @@ namespace HotelApp.Domain.Entities
     /// <summary>A floor of a block. It contains rooms.</summary>
     public class Floor
     {
-        [Key]
         public int FloorId { get; set; }
 
         [Range(1, int.MaxValue, ErrorMessage = "Debe indicar el bloque al que pertenece el piso.")]

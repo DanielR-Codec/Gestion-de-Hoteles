@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using HotelApp.DAL.Exceptions;
+using HotelApp.Domain.Exceptions;
 
 namespace HotelApp.DAL.Base
 {

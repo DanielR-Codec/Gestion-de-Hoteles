@@ -7,7 +7,6 @@ namespace HotelApp.Domain.Entities
 {
     public class User : IValidatableObject
     {
-        [Key]
         public int UserId { get; set; }
 
         [Required(AllowEmptyStrings = false, ErrorMessage = "El nombre del usuario es obligatorio.")]

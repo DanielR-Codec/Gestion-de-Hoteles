@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using HotelApp.Domain.Exceptions;
 
-namespace HotelApp.DAL.Exceptions
+namespace HotelApp.Domain.Exceptions
 {
     /// <summary>Thrown when an entity does not pass the field validations of its model (DataAnnotations / IValidatableObject).</summary>
     public class EntityValidationException : HotelAppException

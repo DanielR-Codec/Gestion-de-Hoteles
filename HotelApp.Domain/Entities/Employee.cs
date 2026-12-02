@@ -6,7 +6,6 @@ namespace HotelApp.Domain.Entities
 {
     public class Employee : IValidatableObject
     {
-        [Key]
         public int EmployeeId { get; set; }
 
         [Range(1, int.MaxValue, ErrorMessage = "El empleado debe pertenecer a un hotel.")]

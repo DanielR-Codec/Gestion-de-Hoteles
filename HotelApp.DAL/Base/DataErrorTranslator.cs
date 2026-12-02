@@ -1,6 +1,6 @@
 using System;
 using System.Data.Common;
-using HotelApp.DAL.Exceptions;
+using HotelApp.Domain.Exceptions;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 

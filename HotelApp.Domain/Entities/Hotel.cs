@@ -5,7 +5,6 @@ namespace HotelApp.Domain.Entities
     /// <summary>A hotel (property). It is made of blocks, which have floors, which have rooms.</summary>
     public class Hotel
     {
-        [Key]
         public int HotelId { get; set; }
 
         [Required(AllowEmptyStrings = false, ErrorMessage = "El nombre del hotel es obligatorio.")]
